@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>WriteCraft - AI Writing Assistant</title>
+<script src='https://cdn.tailwindcss.com'></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { font-family: 'Inter', sans-serif; }
+.text-gradient { 
+    background: linear-gradient(135deg, #6366f1, #ec4899); 
+    -webkit-background-clip: text; 
+    -webkit-text-fill-color: transparent;
+    background-size: 200% 200%;
+    animation: gradient 5s ease infinite;
+}
+.btn-primary { 
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    transition: all 0.3s ease;
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+}
+.tool-card { 
+    transition: all 0.3s ease;
+    border: 1px solid rgba(99, 102, 241, 0.1);
+}
+.tool-card:hover { 
+    transform: translateY(-5px);
+    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.1);
+    border-color: rgba(99, 102, 241, 0.3);
+}
+.gradient-bg { 
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    animation: gradient 5s ease infinite;
+}
+@keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.hero-pattern {
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%236366f1' fill-opacity='0.05'%3E%3Cpath opacity='.5' d='M96 95h4v1h-4v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h4v1h-4v9h4v1h-4v9h4v1h-4v9h4v1h-4v9h4v1h-4v9h4v1h-4v9zm-1 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm9-10v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm9-10v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm9-10v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9z'/%3E%3Cpath d='M6 5V0H5v5H0v1h5v94h1V6h94V5H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.loading {
+    position: relative;
+}
+.loading:after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 50%;
+    left: 50%;
+    margin: -10px 0 0 -10px;
+    border: 2px solid #6366f1;
+    border-top: 2px solid transparent;
+    border-radius: 50%;
+    animation: loading 0.8s linear infinite;
+}
+@keyframes loading {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+.tool-interface-transition {
+    transition: all 0.5s ease-in-out;
+    transform-origin: top;
+}
+.tool-interface-transition.hidden {
+    transform: scaleY(0);
+    opacity: 0;
+}
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-gray-50">
+<!-- Hero Section -->
+    <section class="hero-pattern py-20 md:py-32">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-8 md:mb-0">
+                    <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                        Enhance Your <span class="text-gradient">Writing</span> with AI
+                    </h1>
+                    <p class="text-gray-600 text-xl mb-8 leading-relaxed">Access powerful writing tools to improve grammar, generate creative content, summarize text, and more - all in one place.</p>
+                    <a href="#tools" class="btn-primary text-white px-10 py-4 rounded-xl font-semibold inline-block shadow-xl text-lg">
+                        Explore Tools
+                    </a>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <div class="relative w-full max-w-lg">
+                        <div class="absolute top-0 -left-4 w-72 h-72 bg-indigo-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+                        <div class="absolute top-0 -right-4 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+                        <div class="absolute -bottom-8 left-20 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
+                        <div class="relative">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-full max-w-md" viewBox="0 0 800 600" fill="none">
+                                <rect width="700" height="500" x="50" y="50" rx="20" fill="#f0f4f8" />
+                                <rect width="600" height="80" x="100" y="100" rx="10" fill="#e2e8f0" />
+                                <rect width="200" height="30" x="120" y="125" rx="5" fill="#cbd5e1" />
+                                <rect width="600" height="300" x="100" y="200" rx="10" fill="#e2e8f0" />
+                                <rect width="580" height="280" x="110" y="210" rx="5" fill="#f8fafc" />
+                                <rect width="150" height="40" x="550" y="510" rx="5" fill="#6366f1" />
+                                <rect width="100" height="10" x="575" y="525" rx="2" fill="white" />
+                                <rect width="200" height="10" x="120" y="230" rx="2" fill="#cbd5e1" />
+                                <rect width="540" height="10" x="120" y="250" rx="2" fill="#e2e8f0" />
+                                <rect width="540" height="10" x="120" y="270" rx="2" fill="#e2e8f0" />
+                                <rect width="540" height="10" x="120" y="290" rx="2" fill="#e2e8f0" />
+                                <rect width="540" height="10" x="120" y="310" rx="2" fill="#e2e8f0" />
+                                <rect width="400" height="10" x="120" y="330" rx="2" fill="#e2e8f0" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section id="tools" class="py-12 md:py-20">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-12">Writing <span class="text-gradient">Tools</span></h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Grammar Correction -->
+                <div class="tool-card bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-6">
+                        <div class="w-12 h-12 rounded-full gradient-bg flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Grammar Correction</h3>
+                        <p class="text-gray-600 mb-4">Fix grammar, spelling, and punctuation errors in your text.</p>
+                        <button class="tool-btn btn-primary text-white px-4 py-2 rounded-lg w-full" data-tool="grammar">Try Now</button>
+                    </div>
+                </div>
+
+                <!-- Poem Generator -->
+                <div class="tool-card bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-6">
+                        <div class="w-12 h-12 rounded-full gradient-bg flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Poem Generator</h3>
+                        <p class="text-gray-600 mb-4">Create beautiful poems based on your chosen topic or theme.</p>
+                        <button class="tool-btn btn-primary text-white px-4 py-2 rounded-lg w-full" data-tool="poem">Try Now</button>
+                    </div>
+                </div>
+
+                <!-- 30-Word Story Creator -->
+                <div class="tool-card bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-6">
+                        <div class="w-12 h-12 rounded-full gradient-bg flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">30-Word Story Creator</h3>
+                        <p class="text-gray-600 mb-4">Generate concise 30-word stories that pack a punch.</p>
+                        <button class="tool-btn btn-primary text-white px-4 py-2 rounded-lg w-full" data-tool="story">Try Now</button>
+                    </div>
+                </div>
+
+                <!-- Paraphraser / Rewriter -->
+                <div class="tool-card bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-6">
+                        <div class="w-12 h-12 rounded-full gradient-bg flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Paraphraser / Rewriter</h3>
+                        <p class="text-gray-600 mb-4">Rewrite content in a different style while keeping the meaning.</p>
+                        <button class="tool-btn btn-primary text-white px-4 py-2 rounded-lg w-full" data-tool="paraphrase">Try Now</button>
+                    </div>
+                </div>
+
+                <!-- Expand a Sentence -->
+                <div class="tool-card bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-6">
+                        <div class="w-12 h-12 rounded-full gradient-bg flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Expand a Sentence</h3>
+                        <p class="text-gray-600 mb-4">Turn a simple sentence into a more detailed paragraph.</p>
+                        <button class="tool-btn btn-primary text-white px-4 py-2 rounded-lg w-full" data-tool="expand">Try Now</button>
+                    </div>
+                </div>
+
+                <!-- Summarizer -->
+                <div class="tool-card bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-6">
+                        <div class="w-12 h-12 rounded-full gradient-bg flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Summarizer</h3>
+                        <p class="text-gray-600 mb-4">Condense long text into concise, key-point summaries.</p>
+                        <button class="tool-btn btn-primary text-white px-4 py-2 rounded-lg w-full" data-tool="summarize">Try Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tool Interface -->
+    <section id="tool-interface" class="py-12 bg-white hidden tool-interface-transition">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center mb-8">
+                <h2 id="tool-title" class="text-3xl font-bold">Grammar Correction</h2>
+                <button id="close-tool" class="text-gray-500 hover:text-gray-700 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div id="tool-description" class="text-gray-600 mb-6 text-lg">
+                Fix grammar, spelling, and punctuation errors in your text.
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <label for="input-text" class="block text-sm font-medium text-gray-700 mb-2">Input</label>
+                    <textarea id="input-text" rows="10" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-none" placeholder="Enter your text here..."></textarea>
+                    <div class="mt-4">
+                        <label id="prompt-label" for="prompt-input" class="block text-sm font-medium text-gray-700 mb-2 hidden">Topic/Theme</label>
+                        <input id="prompt-input" type="text" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all hidden" placeholder="Enter a topic or theme...">
+                    </div>
+                    <button id="process-btn" class="btn-primary text-white px-6 py-3 rounded-lg mt-4 w-full font-medium text-lg relative">Process Text</button>
+                </div>
+                <div>
+                    <label for="output-text" class="block text-sm font-medium text-gray-700 mb-2">Output</label>
+                    <div id="output-text" class="w-full h-[calc(100%-80px)] p-4 border border-gray-300 rounded-lg bg-gray-50 overflow-auto"></div>
+                    <button id="copy-btn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-3 rounded-lg mt-4 transition w-full font-medium">Copy to Clipboard</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-12 md:py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-12">About <span class="text-gradient">WriteCraft</span></h2>
+            
+            <div class="max-w-3xl mx-auto text-center">
+                <p class="text-lg text-gray-600 mb-6">WriteCraft is your all-in-one writing assistant, designed to help you create better content, fix grammar issues, and unleash your creativity.</p>
+                <p class="text-lg text-gray-600 mb-6">Our suite of AI-powered tools helps writers, students, professionals, and anyone who wants to improve their writing or generate creative content quickly.</p>
+                <div class="flex flex-wrap justify-center gap-4 mt-8">
+                    <div class="bg-white p-4 rounded-lg shadow-md flex items-center">
+                        <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Fast & Efficient</h3>
+                            <p class="text-sm text-gray-500">Get results instantly</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md flex items-center">
+                        <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Secure</h3>
+                            <p class="text-sm text-gray-500">Your content stays private</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md flex items-center">
+                        <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Creative</h3>
+                            <p class="text-sm text-gray-500">Spark new ideas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-auto">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
+                            <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" />
+                        </svg>
+                        <h2 class="text-xl font-bold">WriteCraft</h2>
+                    </div>
+                    <p class="text-gray-400 mt-2">Your AI writing assistant</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#" class="hover:text-indigo-300 transition">Terms</a>
+                    <a href="#" class="hover:text-indigo-300 transition">Privacy</a>
+                    <a href="#" class="hover:text-indigo-300 transition">Contact</a>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-6 pt-6 text-center text-gray-400">
+                <p>&copy; 2025 WriteCraft. All rights reserved(@niharika_mehra).</p>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toolInterface = document.getElementById('tool-interface');
+        const toolButtons = document.querySelectorAll('.tool-btn');
+        const closeToolBtn = document.getElementById('close-tool');
+        const toolTitle = document.getElementById('tool-title');
+        const toolDescription = document.getElementById('tool-description');
+        const inputText = document.getElementById('input-text');
+        const outputText = document.getElementById('output-text');
+        const processBtn = document.getElementById('process-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const promptLabel = document.getElementById('prompt-label');
+        const promptInput = document.getElementById('prompt-input');
+        
+        let currentTool = '';
+        let isProcessing = false;
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Tool configurations
+        const tools = {
+            grammar: {
+                title: 'Grammar Correction',
+                description: 'Fix grammar, spelling, and punctuation errors in your text.',
+                inputPlaceholder: 'Enter text with grammar errors...',
+                showPrompt: false,
+                process: async function(text) {
+                    await simulateProcessing();
+                    // Demo grammar correction logic
+                    const commonErrors = {
+                        'their': 'there',
+                        'there': 'their',
+                        'they\'re': 'their',
+                        'your': 'you\'re',
+                        'you\'re': 'your',
+                        'its': 'it\'s',
+                        'it\'s': 'its',
+                        'affect': 'effect',
+                        'effect': 'affect',
+                        'then': 'than',
+                        'than': 'then',
+                        'to': 'too',
+                        'too': 'to',
+                        'alot': 'a lot',
+                        'could of': 'could have',
+                        'should of': 'should have',
+                        'would of': 'would have',
+                        'i': 'I'
+                    };
+                    
+                    let corrected = text;
+                    
+                    // Fix capitalization at the beginning of sentences
+                    corrected = corrected.replace(/(?<=^|[.!?]\s+)[a-z]/g, match => match.toUpperCase());
+                    
+                    // Fix common errors
+                    for (const [error, correction] of Object.entries(commonErrors)) {
+                        const regex = new RegExp(`\\b${error}\\b`, 'gi');
+                        if (Math.random() > 0.5) { // Randomly decide to correct or not for demo purposes
+                            corrected = corrected.replace(regex, correction);
+                        }
+                    }
+                    
+                    // Add periods at the end of sentences if missing
+                    corrected = corrected.replace(/([a-z])$/gm, '$1.');
+                    
+                    // Fix double spaces
+                    corrected = corrected.replace(/\s{2,}/g, ' ');
+                    
+                    return corrected;
+                }
+            },
+            poem: {
+                title: 'Poem Generator',
+                description: 'Create beautiful poems based on your chosen topic or theme.',
+                inputPlaceholder: 'Enter a few words about your desired poem topic...',
+                showPrompt: true,
+                promptLabel: 'Style (e.g., sonnet, haiku, free verse)',
+                promptPlaceholder: 'Enter poem style...',
+                process: async function(text, prompt) {
+                    await simulateProcessing();
+                    // Demo poem generation logic
+                    const topics = text.toLowerCase().split(/\s+/);
+                    const style = prompt ? prompt.toLowerCase() : 'free verse';
+                    
+                    let poem = '';
+                    
+                    if (style.includes('haiku')) {
+                        poem = `${topics[0] || 'Gentle'} ${topics[1] || 'whispers'} ${topics[2] || 'call'}\n`;
+                        poem += `${topics[3] || 'Nature'} ${topics[4] || 'awakens'} ${topics[5] || 'dreams'}\n`;
+                        poem += `${topics[6] || 'Peace'} ${topics[7] || 'flows'} ${topics[8] || 'within'}`;
+                    } else if (style.includes('sonnet')) {
+                        poem = `The ${topics[0] || 'light'} that guides through darkest night,\n`;
+                        poem += `When ${topics[1] || 'stars'} above begin to ${topics[2] || 'shine'}.\n`;
+                        poem += `A ${topics[3] || 'journey'} of both ${topics[4] || 'joy'} and ${topics[5] || 'pain'},\n`;
+                        poem += `Where ${topics[6] || 'wisdom'} waits for those who seek.\n\n`;
+                        poem += `Through ${topics[7] || 'valleys'} deep and ${topics[8] || 'mountains'} high,\n`;
+                        poem += `The ${topics[0] || 'soul'} continues on its quest.\n`;
+                        poem += `To find the ${topics[1] || 'truth'} that ${topics[2] || 'lies'} within,\n`;
+                        poem += `And ${topics[3] || 'rest'} at last in ${topics[4] || 'peace'} sublime.`;
+                    } else {
+                        poem = `${topics[0] || 'Whispers'} in the ${topics[1] || 'wind'}\n`;
+                        poem += `${topics[2] || 'Dancing'} through the ${topics[3] || 'trees'}\n`;
+                        poem += `${topics[4] || 'Memories'} of ${topics[5] || 'yesterday'}\n\n`;
+                        poem += `${topics[6] || 'Time'} stands ${topics[7] || 'still'}\n`;
+                        poem += `As ${topics[0] || 'dreams'} take ${topics[1] || 'flight'}\n`;
+                        poem += `Into the ${topics[2] || 'endless'} ${topics[3] || 'sky'}`;
+                    }
+                    
+                    return poem;
+                }
+            },
+            story: {
+                title: '30-Word Story Creator',
+                description: 'Generate concise 30-word stories that pack a punch.',
+                inputPlaceholder: 'Enter a theme, character, or setting for your story...',
+                showPrompt: true,
+                promptLabel: 'Genre (e.g., romance, mystery, sci-fi)',
+                promptPlaceholder: 'Enter story genre...',
+                process: async function(text, prompt) {
+                    await simulateProcessing();
+                    // Demo 30-word story generation logic
+                    const theme = text.trim();
+                    const genre = prompt ? prompt.toLowerCase() : 'general';
+                    
+                    const storyTemplates = {
+                        'romance': [
+                            "She waited forty years for his return. The doorbell rang. \"Sorry I'm late,\" he said, holding flowers. \"Traffic was terrible.\" She laughed through tears.",
+                            "Two strangers locked eyes across the crowded train. When their hands touched reaching for the same handle, time stopped. Sixty years later, they still remember.",
+                            "Every day he wrote one love letter. On their fiftieth anniversary, she revealed she'd kept every single one. \"I know,\" he smiled. \"I counted.\""
+                        ],
+                        'mystery': [
+                            "The detective found only a single button at the crime scene. Twenty years later, at a dinner party, he noticed it matched his host's vintage coat.",
+                            "She always locked three locks before bed. This morning, only two were locked. Nothing was missing except the photograph she'd hidden decades ago.",
+                            "The last text said: \"I've discovered the truth.\" That was three days ago. Now his apartment stands empty, except for a single unmarked envelope."
+                        ],
+                        'sci-fi': [
+                            "The time machine worked perfectly. She went back five minutes. Now there are two of her, but the original has disappeared. The doorbell rings.",
+                            "They said the memory wipe was complete. But every night, he dreams of stars and a home planet he's never visited—yet somehow misses desperately.",
+                            "The alien integration seemed perfect until someone noticed: nobody had seen a cat in months. The \"visitors\" always seemed to avoid discussing pets."
+                        ],
+                        'general': [
+                            "She planted sunflowers the day he left for war. They bloomed the day his letter arrived. She reads it daily, beside those now-towering flowers.",
+                            "The old piano hadn't been played in decades. The child pressed one key, then another. Upstairs, the comatose grandmother's finger twitched.",
+                            "\"I'll be right back,\" mom said, kissing my forehead. That was twelve years ago. Today, I saw her on a downtown street corner."
+                        ]
+                    };
+                    
+                    const genreKey = Object.keys(storyTemplates).find(key => genre.includes(key)) || 'general';
+                    const stories = storyTemplates[genreKey];
+                    const story = stories[Math.floor(Math.random() * stories.length)];
+                    
+                    return story;
+                }
+            },
+            paraphrase: {
+                title: 'Paraphraser / Rewriter',
+                description: 'Rewrite content in a different style while keeping the meaning.',
+                inputPlaceholder: 'Enter the text you want to paraphrase...',
+                showPrompt: true,
+                promptLabel: 'Style (e.g., formal, casual, simple)',
+                promptPlaceholder: 'Enter desired style...',
+                process: async function(text, prompt) {
+                    await simulateProcessing();
+                    // Demo paraphrasing logic
+                    const style = prompt ? prompt.toLowerCase() : 'standard';
+                    
+                    if (!text.trim()) return "Please enter some text to paraphrase.";
+                    
+                    let result = text;
+                    
+                    // Simple word replacements based on style
+                    if (style.includes('formal')) {
+                        const formalReplacements = {
+                            'get': 'obtain',
+                            'use': 'utilize',
+                            'make': 'construct',
+                            'think': 'consider',
+                            'show': 'demonstrate',
+                            'help': 'assist',
+                            'start': 'commence',
+                            'end': 'conclude',
+                            'big': 'substantial',
+                            'small': 'minimal',
+                            'good': 'excellent',
+                            'bad': 'unfavorable',
+                            'a lot': 'significantly',
+                            'about': 'regarding',
+                            'also': 'additionally',
+                            'but': 'however',
+                            'so': 'therefore'
+                        };
+                        
+                        for (const [word, replacement] of Object.entries(formalReplacements)) {
+                            const regex = new RegExp(`\\b${word}\\b`, 'gi');
+                            result = result.replace(regex, replacement);
+                        }
+                    } else if (style.includes('casual') || style.includes('informal')) {
+                        const casualReplacements = {
+                            'obtain': 'get',
+                            'utilize': 'use',
+                            'construct': 'make',
+                            'consider': 'think',
+                            'demonstrate': 'show',
+                            'assist': 'help',
+                            'commence': 'start',
+                            'conclude': 'end',
+                            'substantial': 'big',
+                            'minimal': 'small',
+                            'excellent': 'great',
+                            'unfavorable': 'bad',
+                            'significantly': 'a lot',
+                            'regarding': 'about',
+                            'additionally': 'also',
+                            'however': 'but',
+                            'therefore': 'so'
+                        };
+                        
+                        for (const [word, replacement] of Object.entries(casualReplacements)) {
+                            const regex = new RegExp(`\\b${word}\\b`, 'gi');
+                            result = result.replace(regex, replacement);
+                        }
+                    } else if (style.includes('simple')) {
+                        const simpleReplacements = {
+                            'obtain': 'get',
+                            'utilize': 'use',
+                            'construct': 'build',
+                            'consider': 'think about',
+                            'demonstrate': 'show',
+                            'assist': 'help',
+                            'commence': 'start',
+                            'conclude': 'end',
+                            'substantial': 'big',
+                            'minimal': 'small',
+                            'excellent': 'very good',
+                            'unfavorable': 'not good',
+                            'significantly': 'a lot',
+                            'regarding': 'about',
+                            'additionally': 'also',
+                            'however': 'but',
+                            'therefore': 'so'
+                        };
+                        
+                        for (const [word, replacement] of Object.entries(simpleReplacements)) {
+                            const regex = new RegExp(`\\b${word}\\b`, 'gi');
+                            result = result.replace(regex, replacement);
+                        }
+                    }
+                    
+                    // Shuffle sentence structure a bit
+                    const sentences = result.split(/(?<=[.!?])\s+/);
+                    for (let i = 0; i < sentences.length; i++) {
+                        const sentence = sentences[i];
+                        if (sentence.includes(',') && Math.random() > 0.5) {
+                            const parts = sentence.split(',');
+                            if (parts.length >= 2) {
+                                sentences[i] = parts[1].trim() + ', ' + parts[0].trim() + (parts.length > 2 ? ', ' + parts.slice(2).join(',') : '');
+                            }
+                        }
+                    }
+                    
+                    return sentences.join(' ');
+                }
+            },
+            expand: {
+                title: 'Expand a Sentence',
+                description: 'Turn a simple sentence into a more detailed paragraph.',
+                inputPlaceholder: 'Enter a simple sentence to expand...',
+                showPrompt: true,
+                promptLabel: 'Tone (e.g., descriptive, academic, creative)',
+                promptPlaceholder: 'Enter desired tone...',
+                process: async function(text, prompt) {
+                    await simulateProcessing();
+                    // Demo sentence expansion logic
+                    const sentence = text.trim();
+                    const tone = prompt ? prompt.toLowerCase() : 'descriptive';
+                    
+                    if (!sentence) return "Please enter a sentence to expand.";
+                    
+                    // Extract potential subjects, verbs, and objects
+                    const words = sentence.split(/\s+/);
+                    const subject = words[0] || 'The subject';
+                    const verb = words.length > 1 ? words[1] : 'acted';
+                    const object = words.length > 2 ? words.slice(2).join(' ') : 'with purpose';
+                    
+                    let expanded = '';
+                    
+                    if (tone.includes('descriptive')) {
+                        expanded = `${subject}, with deliberate intention, ${verb} ${object}. `;
+                        expanded += `The action unfolded gradually, revealing layers of meaning and purpose. `;
+                        expanded += `As ${subject.toLowerCase()} continued to ${verb.replace(/ed$/, '').replace(/s$/, '')} ${object}, `;
+                        expanded += `observers could notice the subtle details and implications of this significant moment. `;
+                        expanded += `Indeed, the way in which ${subject.toLowerCase()} approached this task spoke volumes about character and determination.`;
+                    } else if (tone.includes('academic')) {
+                        expanded = `Research indicates that ${subject.toLowerCase()} ${verb} ${object} with significant implications. `;
+                        expanded += `This phenomenon, well-documented in recent studies, demonstrates a correlation between ${subject.toLowerCase()} and outcomes. `;
+                        expanded += `Several factors contribute to this relationship, including environmental variables and predetermined conditions. `;
+                        expanded += `Analysis of similar cases reveals a pattern consistent with theoretical frameworks proposed by experts in the field. `;
+                        expanded += `Further investigation may yield additional insights into this complex interaction.`;
+                    } else if (tone.includes('creative')) {
+                        expanded = `Under a sky painted with whispers of forgotten dreams, ${subject.toLowerCase()} ${verb} ${object}. `;
+                        expanded += `Time seemed to pause, holding its breath as this moment unfolded like a delicate origami creation. `;
+                        expanded += `There was magic in the way ${subject.toLowerCase()} moved, a story written in each gesture, each heartbeat. `;
+                        expanded += `Memories and possibilities danced together on the edge of reality, weaving themselves into the fabric of existence. `;
+                        expanded += `And in that perfect, crystalline instant, the universe itself seemed to acknowledge the beauty of this simple truth.`;
+                    } else {
+                        expanded = `${subject} ${verb} ${object} with careful attention to detail. `;
+                        expanded += `This action, seemingly simple at first glance, carried deeper significance. `;
+                        expanded += `Various elements contributed to how ${subject.toLowerCase()} approached this situation, including past experiences and future aspirations. `;
+                        expanded += `The context surrounding this event provided additional layers of meaning and importance. `;
+                        expanded += `Ultimately, this moment represented more than just a single action—it embodied a broader narrative about purpose and intention.`;
+                    }
+                    
+                    return expanded;
+                }
+            },
+            summarize: {
+                title: 'Summarizer',
+                description: 'Condense long text into concise, key-point summaries.',
+                inputPlaceholder: 'Enter the long text you want to summarize...',
+                showPrompt: true,
+                promptLabel: 'Length (e.g., brief, medium, detailed)',
+                promptPlaceholder: 'Enter desired summary length...',
+                process: async function(text, prompt) {
+                    await simulateProcessing();
+                    // Demo summarization logic
+                    const content = text.trim();
+                    const length = prompt ? prompt.toLowerCase() : 'medium';
+                    
+                    if (!content) return "Please enter some text to summarize.";
+                    
+                    // Extract sentences and find "important" ones (simplified approach)
+                    const sentences = content.split(/(?<=[.!?])\s+/);
+                    if (sentences.length <= 3) return content; // Already short enough
+                    
+                    // Find potentially important sentences (containing keywords or at specific positions)
+                    const importantSentences = [];
+                    const keywords = ['important', 'significant', 'key', 'main', 'critical', 'essential', 'crucial', 'primary', 'major'];
+                    
+                    // First sentence is usually important
+                    importantSentences.push(sentences[0]);
+                    
+                    // Last sentence often contains conclusions
+                    importantSentences.push(sentences[sentences.length - 1]);
+                    
+                    // Look for sentences with keywords or phrases that suggest importance
+                    for (let i = 1; i < sentences.length - 1; i++) {
+                        const sentence = sentences[i].toLowerCase();
+                        if (keywords.some(keyword => sentence.includes(keyword)) || 
+                            sentence.includes('in conclusion') || 
+                            sentence.includes('to summarize') ||
+                            sentence.includes('therefore') ||
+                            sentence.includes('as a result')) {
+                            importantSentences.push(sentences[i]);
+                        }
+                    }
+                    
+                    // Add some sentences based on their position
+                    if (sentences.length > 5) {
+                        // Add a sentence from the middle section
+                        const middleIndex = Math.floor(sentences.length / 2);
+                        if (!importantSentences.includes(sentences[middleIndex])) {
+                            importantSentences.push(sentences[middleIndex]);
+                        }
+                    }
+                    
+                    // Adjust number of sentences based on requested length
+                    let summaryLength = 3; // Default (medium)
+                    if (length.includes('brief')) {
+                        summaryLength = Math.min(2, importantSentences.length);
+                    } else if (length.includes('detailed')) {
+                        summaryLength = Math.min(5, importantSentences.length);
+                    }
+                    
+                    // Get the final summary sentences and ensure they're in the original order
+                    const summarySet = new Set(importantSentences.slice(0, summaryLength));
+                    const orderedSummary = sentences.filter(s => summarySet.has(s));
+                    
+                    return orderedSummary.join(' ');
+                }
+            }
+        };
+
+        // Simulate processing delay
+        function simulateProcessing() {
+            return new Promise(resolve => setTimeout(resolve, 1500));
+        }
+
+        // Open tool interface with animation
+        toolButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const tool = this.getAttribute('data-tool');
+                currentTool = tool;
+                
+                // Update tool interface
+                toolTitle.textContent = tools[tool].title;
+                toolDescription.textContent = tools[tool].description;
+                inputText.placeholder = tools[tool].inputPlaceholder;
+                inputText.value = '';
+                outputText.textContent = '';
+                
+                // Show/hide prompt input based on tool
+                if (tools[tool].showPrompt) {
+                    promptLabel.textContent = tools[tool].promptLabel || 'Additional Input';
+                    promptInput.placeholder = tools[tool].promptPlaceholder || 'Enter additional information...';
+                    promptLabel.classList.remove('hidden');
+                    promptInput.classList.remove('hidden');
+                } else {
+                    promptLabel.classList.add('hidden');
+                    promptInput.classList.add('hidden');
+                }
+                
+                // Show tool interface with animation
+                toolInterface.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    toolInterface.style.opacity = '1';
+                    toolInterface.style.transform = 'scaleY(1)';
+                });
+                
+                // Scroll to tool interface
+                toolInterface.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Close tool interface with animation
+        closeToolBtn.addEventListener('click', function() {
+            toolInterface.style.opacity = '0';
+            toolInterface.style.transform = 'scaleY(0)';
+            setTimeout(() => {
+                toolInterface.classList.add('hidden');
+                document.getElementById('tools').scrollIntoView({ behavior: 'smooth' });
+            }, 500);
+        });
+
+        // Process text with loading animation
+        processBtn.addEventListener('click', async function() {
+            if (isProcessing) return;
+            
+            const text = inputText.value;
+            const prompt = promptInput.value;
+            
+            if (!text.trim()) {
+                outputText.innerHTML = '<span class="text-red-500">Please enter some text to process.</span>';
+                return;
+            }
+            
+            try {
+                isProcessing = true;
+                processBtn.classList.add('loading');
+                processBtn.disabled = true;
+                processBtn.textContent = 'Processing...';
+                
+                const result = await tools[currentTool].process(text, prompt);
+                outputText.innerHTML = result.replace(/\n/g, '<br>');
+                
+                // Add completion animation
+                outputText.style.opacity = '0';
+                requestAnimationFrame(() => {
+                    outputText.style.opacity = '1';
+                    outputText.style.transform = 'translateY(0)';
+                });
+            } catch (error) {
+                outputText.innerHTML = '<span class="text-red-500">An error occurred while processing your text. Please try again.</span>';
+                console.error(error);
+            } finally {
+                isProcessing = false;
+                processBtn.classList.remove('loading');
+                processBtn.disabled = false;
+                processBtn.textContent = 'Process Text';
+            }
+        });
+
+        // Copy to clipboard with animation
+        copyBtn.addEventListener('click', function() {
+            const textToCopy = outputText.innerText;
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copied!';
+                copyBtn.classList.add('bg-green-500', 'text-white');
+                copyBtn.classList.remove('bg-gray-200', 'text-gray-800');
+                
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.classList.remove('bg-green-500', 'text-white');
+                    copyBtn.classList.add('bg-gray-200', 'text-gray-800');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                copyBtn.textContent = 'Copy failed';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy to Clipboard';
+                }, 2000);
+            });
+        });
+
+        // Add input animations
+        inputText.addEventListener('focus', function() {
+            this.style.transform = 'scale(1.01)';
+        });
+
+        inputText.addEventListener('blur', function() {
+            this.style.transform = 'scale(1)';
+        });
+
+        // Add hover effects to tool cards
+        document.querySelectorAll('.tool-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+                this.style.boxShadow = '0 20px 30px rgba(0, 0, 0, 0.1)';
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+            });
+        });
+    });
+</script>
+</body>
+</html>
